@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Academic Management Portal (Role 3)</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #1e293b; }
+    .container { max-width: 960px; margin: auto; }
+    h1 { text-align: center; color: #0f172a; margin-bottom: 16px; }
+    .tabs { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; }
+    .tab-btn { padding: 10px 20px; border: none; border-radius: 8px; background: #cbd5e1; color: #1e293b; font-weight: bold; cursor: pointer; font-size: 14px; }
+    .tab-btn.active { background: #2563eb; color: #fff; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
+    .card h2 { margin-top: 0; font-size: 18px; color: #1d4ed8; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    label { display: block; font-size: 13px; font-weight: bold; margin-top: 10px; }
+    select, input[type="number"] { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+    button.action { margin-top: 14px; padding: 10px 16px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; }
+    button.action:hover { background: #1d4ed8; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+    th { background: #f8fafc; }
+    .badge { padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+    .Safe, .Low { background: #dcfce7; color: #166534; }
+    .Early, .Medium { background: #fef9c3; color: #854d0e; }
+    .Shortage, .Critical, .High { background: #fee2e2; color: #991b1b; }
+    .alert-box { background: #fef2f2; border-left: 4px solid #dc2626; padding: 10px 14px; margin-bottom: 10px; border-radius: 4px; color: #991b1b; font-size: 14px; }
+    .toast { background: #dcfce7; color: #166534; padding: 10px; border-radius: 6px; margin-top: 10px; display: none; font-weight: bold; }
+    .live-tag { font-size: 12px; color: #16a34a; float: right; font-weight: normal; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Academic Management &amp; Reporting</h1>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('staff', this)">1. Staff Portal (Upload)</button>
+      <button class="tab-btn" onclick="switchTab('student', this)">2. Student View (Auto-Updated)</button>
+      <button class="tab-btn" onclick="switchTab('reports', this)">3. Class Reports &amp; AI Risk</button>
+    </div>
+
+    <!-- PANEL 1: STAFF PORTAL -->
+    <div id="panel-staff" class="panel active">
+      <div class="card">
+        <h2>Mark Today's Class Attendance (v0.3.0)</h2>
+        <label>Select Subject</label>
+        <select id="staff_att_subject">
+          <option value="BCA301">BCA301 - AI &amp; ML</option>
+          <option value="BCA302">BCA302 - DBMS</option>
+        </select>
+        <table>
+          <thead>
+            <tr><th>Student ID</th><th>Name</th><th>Present Today?</th></tr>
+          </thead>
+          <tbody id="staff_student_rows">
+            <tr><td>S101</td><td>Asha</td><td><input type="checkbox" class="att-chk" value="S101" checked /></td></tr>
+            <tr><td>S102</td><td>Rohan</td><td><input type="checkbox" class="att-chk" value="S102" /></td></tr>
+            <tr><td>S103</td><td>Kavya</td><td><input type="checkbox" class="att-chk" value="S103" checked /></td></tr>
+          </tbody>
+        </table>
+        <button class="action" onclick="submitAttendance()">Save &amp; Publish Attendance</button>
+        <div id="att_toast" class="toast"></div>
+      </div>
+
+      <div class="card">
+        <h2>Upload Student Marks (v0.4.0)</h2>
+        <label>Select Student</label>
+        <select id="staff_mrk_student">
+          <option value="S101">S101 - Asha</option>
+          <option value="S102">S102 - Rohan</option>
+          <option value="S103">S103 - Kavya</option>
+        </select>
+        <label>Select Subject</label>
+        <select id="staff_mrk_subject">
+          <option value="BCA301">BCA301 - AI &amp; ML</option>
+          <option value="BCA302">BCA302 - DBMS</option>
+        </select>
+        <div style="display:flex; gap:10px;">
+          <div style="flex:1;"><label>Internal Marks (Max 50)</label><input type="number" id="staff_int" value="42" /></div>
+          <div style="flex:1;"><label>External Marks (Max 50)</label><input type="number" id="staff_ext" value="45" /></div>
+        </div>
+        <button class="action" onclick="submitMarks()">Upload &amp; Publish Marks</button>
+        <div id="mrk_toast" class="toast"></div>
+      </div>
+    </div>
+
+    <!-- PANEL 2: STUDENT AUTO-UPDATED VIEW -->
+    <div id="panel-student" class="panel">
+      <div class="card">
+        <h2>Student Dashboard <span class="live-tag">● Auto-syncing with Staff uploads</span></h2>
+        <label>Viewing Student Account</label>
+        <select id="student_selector" onchange="loadStudentDashboard()">
+          <option value="S101">S101 - Asha</option>
+          <option value="S102">S102 - Rohan</option>
+          <option value="S103">S103 - Kavya</option>
+        </select>
+      </div>
+
+      <div id="student_alerts_area"></div>
+
+      <div class="card">
+        <h2>My Attendance &amp; 75% Calculator (Read-Only)</h2>
+        <table>
+          <thead>
+            <tr><th>Subject</th><th>Attended / Total</th><th>Percentage</th><th>Status</th><th>75% Guidance</th></tr>
+          </thead>
+          <tbody id="student_att_table"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>My Examination Results &amp; SGPA: <span id="student_sgpa" style="color:#16a34a;">-</span></h2>
+        <table>
+          <thead>
+            <tr><th>Subject</th><th>Total Marks</th><th>Percentage</th><th>Grade</th></tr>
+          </thead>
+          <tbody id="student_mrk_table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PANEL 3: CLASS REPORTS & AI RISK -->
+    <div id="panel-reports" class="panel">
+      <div class="card">
+        <h2>Class Performance Summary (v0.10.0)</h2>
+        <p id="class_summary_text" style="font-size:15px; line-height:1.5;"></p>
+      </div>
+      <div class="card">
+        <h2>AI Academic Risk &amp; Tier Analysis (v0.11.0)</h2>
+        <table>
+          <thead>
+            <tr><th>Student ID</th><th>Attendance %</th><th>IA Avg %</th><th>Performance Tier</th><th>Risk Level</th></tr>
+          </thead>
+          <tbody id="ai_risk_table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("panel-" + tabName).classList.add("active");
+      btn.classList.add("active");
+
+      if (tabName === "student") loadStudentDashboard();
+      if (tabName === "reports") loadClassReports();
+    }
+
+    async function submitAttendance() {
+      const subject_code = document.getElementById("staff_att_subject").value;
+      const records = Array.from(document.querySelectorAll(".att-chk")).map(cb => ({
+        student_id: cb.value,
+        present: cb.checked
+      }));
+
+      const res = await fetch("/staff/mark-attendance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subject_code, records })
+      });
+      const data = await res.json();
+      const toast = document.getElementById("att_toast");
+      toast.style.display = "block";
+      toast.textContent = data.message;
+      setTimeout(() => toast.style.display = "none", 3500);
+    }
+
+    async function submitMarks() {
+      const payload = {
+        student_id: document.getElementById("staff_mrk_student").value,
+        subject_code: document.getElementById("staff_mrk_subject").value,
+        internal: Number(document.getElementById("staff_int").value),
+        external: Number(document.getElementById("staff_ext").value),
+        max_marks: 100
+      };
+
+      const res = await fetch("/staff/upload-marks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      const toast = document.getElementById("mrk_toast");
+      toast.style.display = "block";
+      toast.textContent = res.ok ? data.message : data.detail;
+      setTimeout(() => toast.style.display = "none", 3500);
+    }
+
+    async function loadStudentDashboard() {
+      const sid = document.getElementById("student_selector").value;
+      const res = await fetch(`/student/${sid}/dashboard`);
+      const data = await res.json();
+
+      // 1. Auto-generated shortage alerts (v0.5.0)
+      const alertArea = document.getElementById("student_alerts_area");
+      alertArea.innerHTML = data.alerts.map(a => `<div class="alert-box">⚠️ ${a.message}</div>`).join("");
+
+      // 2. Attendance rows (v0.3.0)
+      document.getElementById("student_att_table").innerHTML = data.attendance.map(a => {
+        const badgeClass = a.status.split(" ")[0];
+        const guidance = a.percentage < 75
+          ? `Attend next <b>${a.classes_needed_for_75}</b> class(es) to reach 75%`
+          : `Can safely skip <b>${a.classes_can_skip}</b> class(es)`;
+        return `<tr>
+          <td>${a.subject_code} - ${a.subject_name}</td>
+          <td>${a.attended} / ${a.total}</td>
+          <td><b>${a.percentage}%</b></td>
+          <td><span class="badge ${badgeClass}">${a.status}</span></td>
+          <td>${guidance}</td>
+        </tr>`;
+      }).join("");
+
+      // 3. Marks & SGPA (v0.4.0)
+      document.getElementById("student_sgpa").textContent = data.results.sgpa;
+      document.getElementById("student_mrk_table").innerHTML = data.results.subject_results.map(m => `<tr>
+        <td>${m.code} - ${m.subject_name}</td>
+        <td>${m.total} / ${m.max_marks}</td>
+        <td>${m.percentage}%</td>
+        <td><b>${m.grade}</b></td>
+      </tr>`).join("");
+    }
+
+    async function loadClassReports() {
+      const res = await fetch("/reports/overview");
+      const data = await res.json();
+      document.getElementById("class_summary_text").textContent = data.report.summary_text;
+      document.getElementById("ai_risk_table").innerHTML = data.ai_risk.map(r => `<tr>
+        <td><b>${r.student_id}</b></td>
+        <td>${r.attendance_pct}%</td>
+        <td>${r.ia_avg_pct}%</td>
+        <td>${r.performance_tier}</td>
+        <td><span class="badge ${r.risk_label}">${r.risk_label}</span></td>
+      </tr>`).join("");
+    }
+
+    // Auto-refresh student view every 5 seconds so staff uploads appear automatically
+    setInterval(() => {
+      if (document.getElementById("panel-student").classList.contains("active")) {
+        loadStudentDashboard();
+      }
+    }, 5000);
+
+    loadStudentDashboard();
+  </script>
+</body>
+</html>

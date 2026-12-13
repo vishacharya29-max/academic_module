@@ -1,0 +1,97 @@
+{
+  "students": {
+    "S101": {
+      "name": "Asha",
+      "attendance": {
+        "BCA301": {
+          "name": "AI & ML",
+          "attended": 18,
+          "total": 20
+        },
+        "BCA302": {
+          "name": "DBMS",
+          "attended": 17,
+          "total": 20
+        }
+      },
+      "marks": {
+        "BCA301": {
+          "name": "AI & ML",
+          "credits": 4,
+          "internal": 42.0,
+          "external": 45.0,
+          "max_marks": 100.0
+        },
+        "BCA302": {
+          "name": "DBMS",
+          "credits": 4,
+          "internal": 38,
+          "external": 40,
+          "max_marks": 100
+        }
+      }
+    },
+    "S102": {
+      "name": "Rohan",
+      "attendance": {
+        "BCA301": {
+          "name": "AI & ML",
+          "attended": 14,
+          "total": 20
+        },
+        "BCA302": {
+          "name": "DBMS",
+          "attended": 12,
+          "total": 20
+        }
+      },
+      "marks": {
+        "BCA301": {
+          "name": "AI & ML",
+          "credits": 4,
+          "internal": 24,
+          "external": 26,
+          "max_marks": 100
+        },
+        "BCA302": {
+          "name": "DBMS",
+          "credits": 4,
+          "internal": 20,
+          "external": 25,
+          "max_marks": 100
+        }
+      }
+    },
+    "S103": {
+      "name": "Kavya",
+      "attendance": {
+        "BCA301": {
+          "name": "AI & ML",
+          "attended": 15,
+          "total": 20
+        },
+        "BCA302": {
+          "name": "DBMS",
+          "attended": 19,
+          "total": 20
+        }
+      },
+      "marks": {
+        "BCA301": {
+          "name": "AI & ML",
+          "credits": 4,
+          "internal": 40,
+          "external": 42,
+          "max_marks": 100
+        },
+        "BCA302": {
+          "name": "DBMS",
+          "credits": 4,
+          "internal": 45,
+          "external": 47,
+          "max_marks": 100
+        }
+      }
+    }
+  }
+}
